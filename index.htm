@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎆 ২০২৬-এর চরম ফানি ধামাকা! 🎆</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root { --primary: #00ffcc; --secondary: #ff0055; --accent: #ffcc00; --bg: #0d1117; }
+        body { margin: 0; font-family: 'Hind Siliguri', sans-serif; background: var(--bg); color: #fff; text-align: center; overflow-x: hidden; }
+        .container { padding: 15px; max-width: 500px; margin: auto; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
+        .card { background: rgba(255,255,255,0.08); padding: 20px; border-radius: 20px; border: 1px solid #333; margin-bottom: 20px; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h1 { color: var(--accent); font-size: 26px; text-shadow: 0 0 15px var(--accent); margin-bottom: 10px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 10px; border: 1px solid var(--primary); background: #1a1a1a; color: #fff; box-sizing: border-box; font-size: 16px; outline: none; transition: 0.3s; }
+        .tab-container { display: flex; justify-content: space-between; gap: 5px; margin: 15px 0; }
+        .tab-btn { flex: 1; padding: 10px 2px; border-radius: 8px; border: 1px solid var(--primary); background: rgba(0, 255, 204, 0.1); color: var(--primary); cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.3s; }
+        .tab-btn.active { background: var(--primary); color: #000; }
+        .msg-container { height: 300px; overflow-y: auto; border: 1px solid #444; border-radius: 10px; background: #000; padding: 5px; text-align: left; margin-top: 10px; }
+        .msg-item { padding: 12px; border-bottom: 1px solid #222; cursor: pointer; font-size: 14px; color: #ccc; line-height: 1.4; border-radius: 5px; }
+        .msg-item:hover { background: #1a1a1a; color: #fff; }
+        .selected { border: 2px solid var(--secondary) !important; background: rgba(255, 0, 85, 0.2) !important; color: white !important; font-weight: bold; }
+        .btn { background: linear-gradient(45deg, var(--secondary), var(--accent)); border: none; padding: 15px; width: 100%; color: #000; font-weight: bold; border-radius: 50px; cursor: pointer; font-size: 18px; margin-top: 15px; transition: 0.3s; display: block; text-decoration: none; }
+        .gift-box { font-size: 100px; cursor: pointer; animation: bounce 2s infinite; margin: 30px 0; display: inline-block; }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-30px);} 60% {transform: translateY(-15px);} }
+        #wish-card { display: none; animation: zoomIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes zoomIn { from {opacity: 0; transform: scale(0.5);} to {opacity: 1; transform: scale(1);} }
+        .result-box { background: #1a1a1a; padding: 20px; border-radius: 15px; border-left: 8px solid var(--secondary); font-size: 18px; line-height: 1.6; color: #eee; margin: 20px 0; text-align: left; }
+        .prediction { background: #004d40; color: #00ffcc; padding: 15px; border-radius: 10px; font-weight: bold; font-size: 18px; }
+        .hidden { display: none !important; }
+        .footer { font-size: 11px; opacity: 0.5; margin-top: auto; padding: 20px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- ১. হোম পেজ -->
+        <div id="setup-page">
+            <h1>🎇 ২০২৬ ফানি উইশ মেকার</h1>
+            <div class="card">
+                <input type="text" id="fromName" placeholder="আপনার নাম লিখুন...">
+                <input type="text" id="toName" placeholder="বন্ধুর নাম লিখুন...">
+                
+                <p style="text-align: left; color: var(--accent); margin: 15px 0 5px 0; font-weight: bold;">🔥 পচানোর ক্যাটাগরি:</p>
+                <div class="tab-container">
+                    <button class="tab-btn active" id="btn-friend" onclick="updateMessageList('friend')">বেস্ট ফ্রেন্ড</button>
+                    <button class="tab-btn" id="btn-girl" onclick="updateMessageList('girl_friend')">বান্ধবী/ক্রাশ</button>
+                    <button class="tab-btn" id="btn-family" onclick="updateMessageList('family')">ফ্যামিলি</button>
+                </div>
+                <div class="msg-container" id="msgList"></div>
+                <input type="hidden" id="selectedCat" value="friend">
+                <input type="hidden" id="selectedIdx" value="">
+                <button class="btn" onclick="generateLink()">লিঙ্ক তৈরি করুন ✨</button>
+            </div>
+        </div>
+
+        <!-- ২. শেয়ার পেজ -->
+        <div id="share-page" class="hidden">
+            <div class="card">
+                <h2 style="color:var(--primary)">লিঙ্ক রেডি! 😂</h2>
+                <input type="text" id="copyLink" readonly onclick="this.select()">
+                <button class="btn" style="background:#25D366; color:white;" onclick="sendWA()">WhatsApp-এ পাঠান</button>
+                <button class="btn" style="background:#444; color:white;" onclick="location.reload()">আরেকটি তৈরি করুন</button>
+            </div>
+        </div>
+
+        <!-- ৩. গিফট পেজ -->
+        <div id="view-page" class="hidden">
+            <h1 id="view-title">তোর জন্য সারপ্রাইজ!</h1>
+            <div class="gift-box" onclick="openGift()">🎁</div>
+            <p>বক্সে ক্লিক করে দেখ! 👆</p>
+        </div>
+
+        <!-- ৪. রেজাল্ট পেজ -->
+        <div id="wish-card">
+            <div class="card">
+                <h2 id="final-to" style="color:var(--accent)"></h2>
+                <div class="result-box" id="final-msg"></div>
+                <p style="color:#888;">🔮 ২০২৬ সালের ভাগ্যফল:</p>
+                <div class="prediction" id="final-pred"></div>
+                <p style="margin-top:20px;">— ইতি, তোর যম <span id="final-from" style="color:var(--secondary); font-weight:bold;"></span></p>
+                <button class="btn" onclick="goToHome()">আমিও বন্ধুকে পচাতে চাই! 😂</button>
+            </div>
+        </div>
+        <div class="footer">Created for Laughter in 2026 🎆</div>
+    </div>
+
+    <script>
+        const messages = {
+            friend: [
+                "নতুন বছরে তোর জন্য একটাই প্রার্থনা—আল্লাহ যেন তোকে একটা আস্ত মানুষ হওয়ার তৌফিক দান করেন!", "তোর চেহারার যে অবস্থা, নতুন বছরে আয়না দেখতে গেলে আয়না যেন স্ট্রোক না করে!", "এই বছর তুই লটারিতে ১০ কোটি টাকা পাবি, কিন্তু পরক্ষণেই ঘুম ভেঙে দেখবি তুই বাথরুমে বসে আছিস!", "তোর কিপমিটা এতই বেশি যে তুই নিঃশ্বাস নেওয়ার সময়ও ভাবিস অক্সিজেন বেশি খরচ হয়ে যাচ্ছে কি না!", "নতুন বছরে তোর শরীর থেকে যেন শুটকি মাছের গন্ধ না আসে, অন্তত মাসে একবার গোসল করিস!", "তোর জন্য নিউ ইয়ার গিফট পাঠাতে চেয়েছিলাম, কিন্তু অত বড় ডাস্টবিন কুরিয়ার সার্ভিসে নেয় না!", "তুই এই দুনিয়ায় আছিস এটাই তো আমাদের জন্য সবচাইতে বড় আজাব, আবার নতুন বছর কিসের?", "তোর আইকিউ (IQ) আর একটা মরা মশার আইকিউ একদম সেম। নতুন বছরে একটু ঘিলু বাড়ানোর চেষ্টা করিস!", "তোর জন্য দোয়া করি, তোর মাথার যে কয়টা চুল আছে ওগুলো যেন টিকটিকির লেজের মতো না ঝরে যায়!", "নতুন বছরে তুই অনেক ফেমাস হবি, এলাকার লোকজন তোকে ‘পাগলা কুকুর’ হিসেবে চিনবে!", "তোর দাঁতগুলো এই বছর সব হলুদ হয়ে ঝরে পড়বে, যদি না তুই সপ্তাহে অন্তত একদিন ব্রাশ করিস!", "তুই এই বছর অনেক বড় সেলিব্রেটি হবি, তোকে দিয়ে লোকজন সব ক্ষেতের আইল কাটানোর কাজ করাবে!", "তোর পকেট এই বছর এতই খালি থাকবে যে, পকেটে হাত দিলে পকেট নিজেই তোকে কামড় দিবে!", "নতুন বছর তোর সব স্বপ্ন পূরণ হোক, শুধু ওই স্বপ্নটা বাদে যেটাতে তুই আমায় ট্রিট দিচ্ছিস না!", "তোর চেহারাটা আসলে একটা মিউজিয়ামে রাখা উচিত, যাতে লোকজন দেখে শিখতে পারে বিবর্তনবাদে কোথায় ভুল ছিল!", "তোর মোবাইল এই বছর ৩৬৫ দিনই হ্যাং করবে, কারণ তোর মোবাইলেও তোর মতো বুদ্ধি কম!", "তোর ২০২৬ সাল কাটবে শুধু সিঙ্গেলদের মিছিলে বাঁশ ধরে স্লোগান দিয়ে!", "তোর ২০২৬ সাল কাটবে শুধু মশা মেরে আর মোবাইলে নেট স্পিড কম দেখে!", "তোর চেহারা আসলে একটা ইমোজির মতো, ওই যে যেটা হাসতে হাসতে চোখে পানি বের হয় ওটা!", "তোর কপালে এই বছর প্রেম নাই, তুই জাস্ট অন্যের প্রেম দেখে তালি বাজাবি!", "তোর জন্য নিউ ইয়ার গিফট হিসেবে একটা ব্রেইন পাঠাতে চেয়েছিলাম, কিন্তু ডাক্তার বলল তোর মাথায় ওটা সেট হবে না!", "তোর ২০২৬ সাল কাটবে শুধু বাথরুমে বসে ফেসবুক স্ক্রল করে!", "তোর চেহারার উজ্জ্বলতা এই বছর এত বাড়বে যে লোকে তোকে টর্চ লাইট হিসেবে ব্যবহার করবে!", "তোর জন্য একটাই কথা—নতুন বছরে অন্তত মানুষ হওয়ার অভিনয়টা করিস!", "তোর বুদ্ধির তারিফ করতে হয়, তুই তো সেই লোক যে চার্জারে মোবাইল লাগিয়ে সুইচ দিতে ভুলে যাস!", "তোর জন্য দোয়া রইলো, তুই যেন এই বছর অন্তত একবার ঠিকমতো গোসল করিস!", "নতুন বছর তোর চেহারা আইফোনের ক্যামেরাতেও যেন ঝাপসা আসে, এই দোয়া করি!", "তোর পেটে এই বছর এত খিদা লাগবে যে তুই নিজের জুতা পর্যন্ত চিবিয়ে খেয়ে ফেলবি!", "তোর জন্য একটা সারপ্রাইজ আছে—তোর প্যান্টের পেছনে একটা বড় ফুটো! এখনও চেক করিসনি?", "তোর ক্রাশ তোকে দেখে মুচকি হাসবে, কারণ তুই লুঙ্গি উল্টো করে পরে আছিস!", "নতুন বছর তোর বিয়া না হলে, আমি নিজে তোকে চিড়িয়াখানার বানরের সাথে বিয়া দিয়ে আসবো!", "তোর পেটে এই বছর এত গ্যাস হবে যে তুই নিজেই একটা এলপিজি সিলিন্ডার হয়ে যাবি!", "তোর আব্বা এই বছর তোর জন্য একটা পাত্রী ঠিক করেছে, মেয়েটা দেখতে হুবহু একটা হিপোপটেমাসের মতো!", "নতুন বছরে তুই এতই লম্বা হবি যে, তোর মাথার সাথে ফ্যান লেগে তোর মাথা দুই ভাগ হয়ে যাবে!", "তোর জন্য দোয়া করি, তুই যেন এই বছর পাস করিস। না করলে তোকে দিয়ে মুরগির খামার দেওয়া ছাড়া উপায় নেই!", "তোর চেহারা দেখে ডাইনোসররা বিলুপ্ত হয়ে গেছে, নতুন বছরে অন্তত মাস্ক পরে রাস্তায় বের হোস!", "তোর ২০২৬ সালের ভাগ্য—পুরো বছর তুই শুধু মানুষের বিয়ের দাওয়াত খেয়েই কাটাবি!", "তোর ব্রেইনটা নতুন বছরে ওএলএক্স (OLX)-এ বিক্রি করে দিস, ওটা তো নতুনই আছে, কোনোদিন ব্যবহার করলি না!", "তোর চেহারা আইফোনের পোট্রেট মোডেও সুন্দর হয় না, ২০২৬-এ একটু ভালো ফিল্টার ইউজ করিস!", "তুই এই বছর যতবার হাসবি, ততবার তোর প্যান্টের চেইন খুলে যাবে! সাবধান থাকিস!", "তোর জন্য একটা অফার আছে—নতুন বছরে প্রতিদিন সকালে উঠে একবার করে আয়না দেখবি, দেখবি সারাদিন আর খেতে ইচ্ছা করবে না!", "তোর ২০২৬ সাল কাটবে শুধু উধার করা টাকা শোধ করতে করতে!", "তোর আইকিউ মাপার জন্য ক্যালকুলেটর লাগবে না, জিরো বললেই হয়ে যায়!", "তোর ২০২৬ সাল সফল হোক, তুই যেন অন্তত এই বছর একটা গার্লফ্রেন্ড পটাতে পারিস (যদিও সম্ভাবনা ০%)!", "তোর জন্য উইশ—তোর গার্লফ্রেন্ড যেন তোর বন্ধুর ছোট বোন হয়!", "তোর জন্য দোয়া করি, তোর মাথার উকুনগুলো যেন এই বছর উড়তে শেখে!", "তোর এই বছর একটাই কাজ—শুধু অন্যের পোস্টে 'Nice DP' আর 'Wow' কমেন্ট করা!", "তোর চেহারাটা আসলে ভূতের সিনেমার জন্য পারফেক্ট, মেকআপ ছাড়াই সিলেক্ট হয়ে যাবি!", "তোর জন্য একটা গিফট পাঠাতে চেয়েছিলাম, কিন্তু সেটা তুই হজম করতে পারবি না—সেটা হলো 'ঘিলু'!", "২০২৬ সালে তোর জন্য বড় চ্যালেঞ্জ—একটানা ২ দিন গোসল না করে থাকা!"
+            ],
+            girl_friend: [
+                "নতুন বছরে তোর জন্য উইশ—ফিল্টার ছাড়াই যেন তোকে একটু চেনা যায়!", "তোর যা মেকআপের বহর, নতুন বছরে পাড়ার কুকুরগুলো তোকে দেখে ভয় না পেলেই হয়!", "তোর ক্রাশ তোকে এই বছর ‘আপু’ না, সরাসরি ‘আন্টি’ বলে ডাকবে। হার্ট শক্ত রাখিস!", "নতুন বছরে তোকে একটা গিফট দেব—একটা আস্ত আয়না, যাতে নিজের আসল চেহারাটা দেখতে পারিস!", "তোর ২০২৬ সালের লক্ষ্য হওয়া উচিত—একই ছবি ১০ বার এডিট না করে পোস্ট করা!", "নতুন বছর তোর একটা প্রেম হবে, তবে সেই ছেলেটা আসলে একটা ফেক আইডি এবং সে তোর কাছে বিকাশ লোড চাবে!", "তোর যা বুদ্ধি, নতুন বছরে তুই চার্জারে মোবাইল লাগিয়ে সুইচ দিতে ভুলে যাবি ১০০ বার!", "নতুন বছরে তোর ওজন এত বাড়বে যে তোর বাসার সোফা তোকে দেখে ভয়ে কাঁপবে!", "তোর জন্য দোয়া করি, তোর লিপস্টিক যেন এই বছর দাঁতে লেগে না থাকে!", "নতুন বছরে তোর বিউটি পার্লারের খরচ তোর আব্বার হার্ট অ্যাটাকের কারণ হবে!", "তোর বিয়া হবে এই বছর বাসর রাতে তোর বর তোকে বলবে 'আপু একটু পানি দাও তো'!", "তোর হাসিটা মাশাআল্লাহ, ঠিক যেন একপাটি মুলা ঝুলে আছে!", "তোর গায়ের গন্ধে নতুন বছরে মশাগুলোও সুইসাইড করবে!", "তোর ২০২৬ সাল কাটবে শুধু অন্যদের বিয়ের ছবিতে 'সবগুলো' রিয়েক্ট দিয়ে!", "তোর জন্য উইশ—তোর মেকআপ যেন বৃষ্টিতে ধুয়ে না যায়!", "তোর চেহারা আসলে একটা ইমোজির মতো, ওই যে যেটা দেখে সবাই হাসে!", "নতুন বছরে তোর একটাই কাজ—আয়নার সামনে দাঁড়িয়ে মুখ বাঁকিয়ে সেলফি তোলা!", "তোর জন্য দোয়া করি, তোর সামনের দাঁতটা যেন এই বছর একটু সোজা হয়!", "তোর ২০২৬ সাল কাটবে শুধু 'কিউট' কমেন্টের অপেক্ষায়, কিন্তু কেউ করবে না!", "তোর যা চুল, নতুন বছরে ওগুলো ঝাড়ু হিসেবে ভালো কাজ করবে!", "তোর জন্য গিফট হিসেবে এক কেজি আটা পাঠাতে চেয়েছিলাম, যাতে মেকআপে সুবিধা হয়!", "তোর জন্য একটাই কথা—নতুন বছরে অন্তত মানুষ হওয়ার অভিনয়টা করিস!", "তোর বুদ্ধি আর এক কাপ চায়ের চিনি—দুটোই সমান (অর্থাৎ একদমই নেই)!", "তোর ক্রাশ তোকে দেখে মুচকি হাসবে, কারণ তুই লিপস্টিক কপালে লাগিয়ে রেখেছিস!", "তোর হাসি দেখলে মনে হয় ডিসকভারি চ্যানেলের কোনো বিরল প্রাণী ডাকছে!", "তোর ২০২৬ সালের রেজাল্ট—মেকআপে ১০/১০, বুদ্ধিতে ০/১০!", "নতুন বছরে তোর বিয়ে হবে একটা টাক মাথার লোকের সাথে!", "তোর জন্য দোয়া—তোর বিয়ের ভিডিও যেন টিকটকে ভাইরাল হয় ফানি ভিডিও হিসেবে!", "তোর ২০২৬ সাল কাটবে শুধু ফিল্টার পাল্টে পাল্টে ছবি তুলে!", "তোর চেহারা আইফোনের ক্যামেরাতেও ঝাপসা আসে, ২০২৬-এ একটু ভালো সাবান মাখিস!", "তোর ওজন কমানোর শপথ নতুন বছরে প্রথম দিনই বিরিয়ানি দেখে ভেঙে যাবে!", "তোর ড্রিম বয় এই বছর তোর বড় বোনের সাথে প্রেম করবে!", "তোর জন্য উইশ—তোর যেন এই বছর অন্তত একটা রিয়েল বয়ফ্রেন্ড জুটে!", "তোর মাথার ঘিলু আর একটা মরা মশার ঘিলু একদম সেম!", "তোর জন্য নিউ ইয়ারের একটাই মেসেজ—নিজের পকেটটা একটু বড় কর আর আমাদের খাওয়ানো শুরু কর!", "তোর ২০২৬ সাল সফল হোক, তুই যেন অন্তত এই বছর একটা শাড়ি ঠিকমতো পরতে পারিস!", "তোর হাসি দেখে গরুও লজ্জা পায়, নতুন বছরে একটু কম হাসিস!", "তোর যা গায়ের রঙ, নতুন বছরে স্নো মাখা বন্ধ করে একটু রোদে যাস!", "তোর জন্য দোয়া—তোর বিয়ের দিন যেন তোর পার্লারের মেকআপ নষ্ট হয়ে যায়!", "তোর ২০২৬ সাল কাটবে শুধু বাথরুমে বসে ফেসবুক স্ক্রল করে!", "তোর চেহারাটা আসলে ভূতের সিনেমার জন্য পারফেক্ট, ডিরেক্টর তোকে খুঁজছে!", "তোর যা ঢং, নতুন বছরে তোকে ড্রামা কুইন এওয়ার্ড দেওয়া উচিত!", "তোর জন্য একটাই উইশ—নতুন বছরে তোর নাকটা যেন আর একটু লম্বা না হয়!", "তোর ২০২৬ সাল কাটবে শুধু 'Single and Happy' স্ট্যাটাস দিয়ে, কিন্তু ভেতরে ভেতরে কাঁদবি!", "তোর বুদ্ধি আর একটা গাধার বুদ্ধি—দুটোর মধ্যে পার্থক্য হলো গাধা অন্তত পরিশ্রমী!", "তোর জন্য দোয়া—তোর ক্রাশ যেন তোকে 'মা' বলে ডাকে!", "তোর ২০২৬ সাল কাটবে শুধু ফ্রি খাবার আর ফ্রি গিফটের আশায়!", "তোর হাসিটা জাস্ট ওয়াও—ঠিক যেন একটা ভাঙা টিন পিটালে যেমন আওয়াজ হয়!", "তোর জন্য গিফট পাঠাতে চেয়েছিলাম, কিন্তু কুরিয়ার বলল 'পাগলিদের গিফট নেওয়া নিষেধ'!", "২০২৬ সালে তোর জন্য বড় চ্যালেঞ্জ—একটানা ৫ মিনিট চুপ করে থাকা!"
+            ],
+            family: [
+                "নতুন বছরে তোকে একটা গিফট দিতে চাই—সেটা হলো আমার ফোনটা আজ থেকে তুই আর ধরবি না!", "আম্মু বলেছে নতুন বছরে তুই নাকি সব থালাবাসন ধোয়ার দায়িত্ব নিয়েছিস? অভিনন্দন!", "তোর যা স্বভাব, নতুন বছরে তোকে চিড়িয়াখানার বানরের সাথে বিয়ে দিয়ে আসা উচিত!", "নতুন বছরে অন্তত মানুষ হওয়ার অভিনয়টা করিস, যাতে আত্মীয়রা তোকে দেখে ভয় না পায়!", "২০২৬ সালে তোর জন্য বড় সারপ্রাইজ হলো—তোর সব পকেট মানি এই বছর থেকে বন্ধ!", "তোর ২০২৬ সাল কাটবে শুধু আব্বার বকা খেয়ে আর আম্মার ঝাড়ুর বাড়ি খেয়ে!", "তোর চেহারাটা আসলে আমাদের বংশের জন্য একটা কলঙ্ক, ২০২৬-এ একটু উন্নতি করিস!", "নতুন বছর তোর বিয়া না হলে, আমি নিজে তোকে ওই পাগল রহমতের সাথে বিয়া দিয়ে আসবো!", "তোর যা বুদ্ধি, নতুন বছরে তুই ডিম ভাজতে গিয়ে কড়াই পুড়িয়ে ফেলবি নিশ্চিত!", "তোর জন্য দোয়া রইলো, নতুন বছরে তুই যেন অন্তত পাস করার মতো নম্বর পাস!", "তোর ২০২৬ সাল কাটবে শুধু ঘর মোছা আর কাপড় ধোয়ার কাজ করে!", "তোর যা চেহারা, নতুন বছরে তোকে দিয়ে আমাদের বাসার গেটে দারোয়ানের কাজ করানো যাবে!", "তোর আব্বা এই বছর তোর জন্য একটা পাত্র ঠিক করেছে, ছেলেটা দেখতে হুবহু একটা গরিলা!", "তোর ২০২৬ সাল সফল হোক, তুই যেন অন্তত এই বছর নিজের বিছানাটা গুছিয়ে রাখিস!", "তোর জন্য গিফট হিসেবে একটা ব্রেইন পাঠাতে চেয়েছিলাম, কিন্তু বাসার সবাই বলল তোর মাথায় ওটা থাকবে না!", "নতুন বছরে তোর একটাই কাজ—চুপচাপ বসে থাকা আর আমার কথা শোনা!", "তোর হাসি দেখলে মনে হয় বাসার ফ্রিজটা কেউ জোরে বন্ধ করল!", "তোর ২০২৬ সাল কাটবে শুধু রিলেটিভদের 'বিয়ে কবে?' প্রশ্নের উত্তর দিতে দিতে!", "তোর যা চুল, নতুন বছরে ওগুলো দিয়ে বাসার ঝাড়ু বানানো হবে!", "তোর জন্য উইশ—নতুন বছরে তুই যেন অন্তত একবার ঠিকমতো গোসল করিস!", "তোর পকেট এই বছর এতই খালি থাকবে যে, ইঁদুরও তোর পকেটে বাসা বাঁধবে না!", "তোর ২০২৬ সালের ভাগ্য—পুরো বছর তুই শুধু আমার পুরনো কাপড় পরেই কাটাবি!", "তোর জন্য দোয়া—তোর ফোনের চার্জ যেন ৫ মিনিটে শেষ হয়ে যায়!", "তোর বুদ্ধি আর বাসার বিড়ালের বুদ্ধি—বিড়ালটাই বরং বেশি চালাক!", "নতুন বছর তোর একটা প্রেম হবে, কিন্তু সেই খবরটা আব্বার কানে পৌঁছে যাবে!", "তোর ২০২৬ সাল কাটবে শুধু আব্বার জুতা পালিশ করে আর আম্মার পান সেজে দিয়ে!", "তোর যা মেজাজ, নতুন বছরে তোকে পাগলা গারদে ভর্তি করা দরকার!", "তোর চেহারার যে অবস্থা, নতুন বছরে বিয়ের পাত্র তোকে দেখে পালিয়ে যাবে!", "তোর জন্য উইশ—তোর বিয়ের দিন যেন বিরিয়ানিতে লবণ বেশি হয়!", "তোর ২০২৬ সাল সফল হোক, তুই যেন অন্তত এই বছর মোবাইলটা একটু কম টিপিস!", "তোর চেহারাটা আসলে আমাদের ফ্যামিলি ফটোতে একটা ডার্ক স্পট!", "তোর জন্য দোয়া—তোর বিয়ের রাতে যেন তোর জামাই তোকে চিনে না পারে!", "তোর ২০২৬ সাল কাটবে শুধু ডাল-ভাত খেয়ে, কারণ তোর পকেটে টাকা থাকবে না!", "তোর বুদ্ধি মাপার জন্য মাইক্রোস্কোপ লাগবে, কারণ ওটা চোখে দেখা যায় না!", "তোর হাসি দেখে বাসার টিকটিকিগুলোও মরে যাচ্ছে, একটু কম হাসিস!", "তোর যা স্বভাব, নতুন বছরে আত্মীয়রা তোকে দেখে দরজা বন্ধ করে দেবে!", "তোর জন্য উইশ—তোর দাঁতগুলো যেন এই বছর সব হলুদ হয়ে ঝরে পড়ে!", "তোর ২০২৬ সাল কাটবে শুধু বাথরুমে বসে বসে ইউটিউব দেখে!", "তোর যা চেহারা, ডাইনোসররা তোকে দেখলেই বিলুপ্ত হয়ে যেত!", "তোর জন্য একটাই কথা—নতুন বছরে অন্তত সোফায় বসে থাকা বন্ধ করে কাজ কর!", "তোর যা বুদ্ধি, তুই তো সেই লোক যে রিমোটের ব্যাটারি কামড়িয়ে চার্জ বাড়ানোর চেষ্টা করিস!", "তোর ২০২৬ সালের রেজাল্ট—ঘুম জানানোতে ১০০/১০০, কাজে ০/১০০!", "নতুন বছরে তোর বিয়ের সানাই বাজবে, কিন্তু পাত্রী হবে একটা পেত্নি!", "তোর জন্য দোয়া—তোর বিয়ের ভিডিও যেন ফেসবুকে 'ফানি মিমে' পরিণত হয়!", "তোর ২০২৬ সাল কাটবে শুধু কাজিনদের বিয়ের দাওয়াত খেয়ে!", "তোর চেহারা আইফোনের ক্যামেরাতেও ঝাপসা আসে, ২০২৬-এ একটু ভালো ফিল্টার ইউজ করিস!", "তোর জন্য উইশ—নতুন বছরে তোর ফেসবুক পাসওয়ার্ড যেন আব্বা জেনে যায়!", "তোর হাসিটা জাস্ট ওয়াও—ঠিক যেন একটা গাধা গান গাইতেছে!", "তোর ২০২৬ সাল সফল হোক, তুই যেন অন্তত এই বছর একটু মানুষের মতো কথা বলতে শিখিস!", "২০২৬ সালে তোর জন্য বড় চ্যালেঞ্জ—নিজের ফোনে রিচার্জ নিজে করা!"
+            ]
+        };
+
+        const predictions = ["তোর কপালে এই বছর ৫টা প্রেম আছে!", "তুই এই বছর হঠাৎ ১ কোটি টাকা কুড়িয়ে পাবি!", "তোর এই বছর বিয়ে হবে নিশ্চিত!", "তোর ক্রাশ তোকে নিজেই প্রপোজ করবে!", "তোর হারানো প্রেম এই বছর ফিরে আসবে!", "তুই এই বছর লটারিতে একটা আস্ত গাধা জিতবি!", "তুই এই বছর আইফোন ১৭ প্রো ম্যাক্স পাবি!", "তোর ২০২৬ সাল হবে চরম রাজকীয়!"];
+
+        function updateMessageList(cat) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            if(cat === 'friend') document.getElementById('btn-friend').classList.add('active');
+            else if(cat === 'girl_friend') document.getElementById('btn-girl').classList.add('active');
+            else document.getElementById('btn-family').classList.add('active');
+
+            document.getElementById('selectedCat').value = cat;
+            const msgList = document.getElementById('msgList');
+            msgList.innerHTML = ''; 
+            
+            messages[cat].forEach((m, i) => {
+                const div = document.createElement('div');
+                div.className = 'msg-item';
+                div.innerText = (i+1) + ". " + m;
+                div.onclick = function() {
+                    document.querySelectorAll('.msg-item').forEach(el => el.classList.remove('selected'));
+                    div.classList.add('selected');
+                    document.getElementById('selectedIdx').value = i;
+                };
+                msgList.appendChild(div);
+            });
+            document.getElementById('selectedIdx').value = ""; 
+        }
+
+        window.onload = function() {
+            updateMessageList('friend');
+            const urlParams = new URLSearchParams(window.location.search);
+            const f = urlParams.get('f'), t = urlParams.get('t'), c = urlParams.get('c'), i = urlParams.get('i');
+            if(f && t && c && i) {
+                document.getElementById('setup-page').classList.add('hidden');
+                document.getElementById('view-page').classList.remove('hidden');
+                document.getElementById('view-title').innerText = decodeURIComponent(t) + ", তোর গিফটটা খোল! 😂";
+                window.resultData = { from: decodeURIComponent(f), to: decodeURIComponent(t), msg: messages[c][i] };
+            }
+        };
+
+        function generateLink() {
+            const from = document.getElementById('fromName').value.trim();
+            const to = document.getElementById('toName').value.trim();
+            const cat = document.getElementById('selectedCat').value;
+            const idx = document.getElementById('selectedIdx').value;
+            if(!from || !to) { alert("নামগুলো লিখো! 😂"); return; }
+            if(idx === "") { alert("লিস্ট থেকে একটা পচানি সিলেক্ট করো! 😂"); return; }
+            const baseUrl = window.location.href.split('?')[0];
+            const link = `${baseUrl}?f=${encodeURIComponent(from)}&t=${encodeURIComponent(to)}&c=${cat}&i=${idx}`;
+            document.getElementById('copyLink').value = link;
+            document.getElementById('setup-page').classList.add('hidden');
+            document.getElementById('share-page').classList.remove('hidden');
+        }
+
+        function openGift() {
+            document.getElementById('view-page').classList.add('hidden');
+            document.getElementById('wish-card').style.display = 'block';
+            document.getElementById('final-to').innerText = "ঐ " + window.resultData.to + "!";
+            document.getElementById('final-msg').innerText = window.resultData.msg;
+            document.getElementById('final-from').innerText = window.resultData.from;
+            document.getElementById('final-pred').innerText = predictions[Math.floor(Math.random()*predictions.length)];
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        }
+
+        function sendWA() {
+            const link = document.getElementById('copyLink').value;
+            const to = document.getElementById('toName').value;
+            const txt = `🔥 ঐ ${to}, তোর জন্য একটা চরম ফানি গিফট পাঠাইছি! লিঙ্কে ক্লিক করে খুলে দেখ 👇\n${link}`;
+            window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(txt));
+        }
+
+        function goToHome() { window.location.href = window.location.href.split('?')[0]; }
+    </script>
+</body>
+</html>
